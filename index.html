@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merensky Timber — Control Tower Mockup</title>
+<style>
+  :root {
+    --navy: #1B3A5C;
+    --dark-blue: #2E75B6;
+    --mid-blue: #5B9BD5;
+    --light-blue: #D5E8F0;
+    --ice-blue: #EBF5FB;
+    --green: #27AE60;
+    --green-light: #E8F8F0;
+    --amber: #F39C12;
+    --amber-light: #FEF5E7;
+    --red: #E74C3C;
+    --red-light: #FDEDEC;
+    --dark: #2C3E50;
+    --grey: #7F8C8D;
+    --light-grey: #ECF0F1;
+    --white: #FFFFFF;
+    --bg: #F4F6F8;
+    --timber-green: #2D5016;
+    --timber-light: #E8F0E0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Calibri, Arial, sans-serif; background: var(--bg); color: var(--dark); }
+
+  /* --- Sidebar --- */
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0; width: 220px;
+    background: var(--navy); color: var(--white); padding: 0;
+    display: flex; flex-direction: column; z-index: 100;
+  }
+  .sidebar-header {
+    padding: 20px 16px 16px; border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .sidebar-header h2 { font-size: 15px; font-weight: 700; letter-spacing: 0.5px; }
+  .sidebar-header .subtitle { font-size: 10px; color: var(--mid-blue); margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+  .sidebar nav { flex: 1; padding: 12px 0; }
+  .sidebar nav a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px; color: rgba(255,255,255,0.7); text-decoration: none;
+    font-size: 13px; transition: all 0.2s; border-left: 3px solid transparent;
+  }
+  .sidebar nav a:hover { background: rgba(255,255,255,0.08); color: var(--white); }
+  .sidebar nav a.active {
+    background: rgba(255,255,255,0.12); color: var(--white);
+    border-left-color: var(--mid-blue); font-weight: 600;
+  }
+  .sidebar nav a .icon { font-size: 16px; width: 20px; text-align: center; }
+  .sidebar-footer {
+    padding: 12px 16px; border-top: 1px solid rgba(255,255,255,0.1);
+    font-size: 9px; color: rgba(255,255,255,0.4); text-align: center;
+  }
+
+  /* --- Main --- */
+  .main { margin-left: 220px; padding: 0; min-height: 100vh; }
+  .topbar {
+    background: var(--white); padding: 14px 28px; border-bottom: 1px solid #E0E0E0;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .topbar h1 { font-size: 18px; color: var(--navy); font-weight: 600; }
+  .topbar .filters { display: flex; gap: 10px; align-items: center; }
+  .topbar select, .topbar input {
+    padding: 6px 10px; border: 1px solid #D0D0D0; border-radius: 4px;
+    font-size: 12px; background: var(--white);
+  }
+  .topbar .badge {
+    background: var(--green); color: white; padding: 3px 10px;
+    border-radius: 12px; font-size: 11px; font-weight: 600;
+  }
+
+  .content { padding: 24px 28px; }
+
+  /* --- Pages --- */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* --- KPI Cards --- */
+  .kpi-grid {
+    display: grid; gap: 16px; margin-bottom: 24px;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+  .kpi-card {
+    background: var(--white); border-radius: 8px; padding: 18px 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-left: 4px solid var(--dark-blue);
+    transition: transform 0.15s;
+  }
+  .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+  .kpi-card.green { border-left-color: var(--green); }
+  .kpi-card.amber { border-left-color: var(--amber); }
+  .kpi-card.red { border-left-color: var(--red); }
+  .kpi-card .label { font-size: 11px; color: var(--grey); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .kpi-card .value { font-size: 28px; font-weight: 700; color: var(--navy); }
+  .kpi-card .unit { font-size: 13px; color: var(--grey); font-weight: 400; }
+  .kpi-card .trend { font-size: 11px; margin-top: 6px; }
+  .kpi-card .trend.up { color: var(--green); }
+  .kpi-card .trend.down { color: var(--red); }
+  .kpi-card .trend.flat { color: var(--amber); }
+
+  /* --- Chart placeholders --- */
+  .chart-row { display: grid; gap: 16px; margin-bottom: 24px; }
+  .chart-row.two { grid-template-columns: 1fr 1fr; }
+  .chart-row.three { grid-template-columns: 1fr 1fr 1fr; }
+  .chart-row.split { grid-template-columns: 2fr 1fr; }
+
+  .chart-box {
+    background: var(--white); border-radius: 8px; padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .chart-box h3 {
+    font-size: 13px; color: var(--navy); margin-bottom: 16px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--light-grey);
+  }
+
+  /* --- Bar chart mockup --- */
+  .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 160px; padding-top: 8px; }
+  .bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bar {
+    width: 100%; border-radius: 3px 3px 0 0; min-height: 4px;
+    transition: height 0.3s;
+  }
+  .bar.primary { background: var(--dark-blue); }
+  .bar.secondary { background: var(--mid-blue); opacity: 0.5; }
+  .bar.green-bar { background: var(--green); }
+  .bar.amber-bar { background: var(--amber); }
+  .bar-label { font-size: 10px; color: var(--grey); }
+
+  /* --- Donut mockup --- */
+  .donut-container { display: flex; align-items: center; justify-content: center; gap: 24px; padding: 10px 0; }
+  .donut {
+    width: 120px; height: 120px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .donut .center-text { font-size: 22px; font-weight: 700; color: var(--navy); }
+  .donut-legend { font-size: 11px; color: var(--dark); }
+  .donut-legend div { padding: 3px 0; display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  /* --- Table mockup --- */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .data-table th {
+    background: var(--light-blue); color: var(--navy); padding: 10px 12px;
+    text-align: left; font-weight: 600; font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .data-table td { padding: 9px 12px; border-bottom: 1px solid #EEE; }
+  .data-table tr:hover td { background: var(--ice-blue); }
+  .data-table .status {
+    padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 600;
+  }
+  .status.good { background: var(--green-light); color: var(--green); }
+  .status.warning { background: var(--amber-light); color: var(--amber); }
+  .status.critical { background: var(--red-light); color: var(--red); }
+
+  /* --- Gauge --- */
+  .gauge-row { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; padding: 10px 0; }
+  .gauge-item { text-align: center; }
+  .gauge-circle {
+    width: 90px; height: 90px; border-radius: 50%; display: flex;
+    align-items: center; justify-content: center; margin: 0 auto 8px;
+    font-size: 18px; font-weight: 700; color: var(--white);
+  }
+  .gauge-label { font-size: 11px; color: var(--grey); }
+
+  /* --- Map placeholder --- */
+  .map-placeholder {
+    background: linear-gradient(135deg, #E8F0E0 0%, #D5E8F0 100%);
+    border-radius: 8px; height: 220px; display: flex; align-items: center;
+    justify-content: center; color: var(--grey); font-size: 13px;
+    border: 2px dashed #C0D0C0; position: relative; overflow: hidden;
+  }
+  .map-placeholder::before {
+    content: ''; position: absolute; top: 20px; left: 30px;
+    width: 60%; height: 70%; border: 2px solid rgba(45,80,22,0.15);
+    border-radius: 40% 60% 50% 50%; transform: rotate(-5deg);
+  }
+  .map-dot {
+    position: absolute; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--dark-blue); border: 2px solid white;
+    box-shadow: 0 0 6px rgba(0,0,0,0.3);
+  }
+
+  /* --- Section title --- */
+  .section-title {
+    font-size: 14px; font-weight: 600; color: var(--navy);
+    margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-title .icon { font-size: 16px; }
+
+  /* --- Mockup banner --- */
+  .mockup-banner {
+    background: linear-gradient(90deg, var(--amber-light), #FFF8E1);
+    border: 1px solid #F0D060; border-radius: 6px; padding: 10px 16px;
+    margin-bottom: 20px; font-size: 12px; color: #8B6914;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* --- Progress bar --- */
+  .progress-bar-bg {
+    background: var(--light-grey); border-radius: 4px; height: 8px;
+    overflow: hidden; margin-top: 6px;
+  }
+  .progress-bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s; }
+
+  /* --- Alert strip --- */
+  .alert-strip {
+    display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .alert-item {
+    flex: 1; min-width: 200px; padding: 10px 14px; border-radius: 6px;
+    font-size: 12px; display: flex; align-items: center; gap: 8px;
+  }
+  .alert-item.critical { background: var(--red-light); color: var(--red); border-left: 3px solid var(--red); }
+  .alert-item.warning { background: var(--amber-light); color: #8B6914; border-left: 3px solid var(--amber); }
+  .alert-item.info { background: var(--ice-blue); color: var(--dark-blue); border-left: 3px solid var(--dark-blue); }
+
+  @media (max-width: 900px) {
+    .sidebar { width: 60px; }
+    .sidebar-header h2, .sidebar-header .subtitle, .sidebar nav a span:not(.icon) { display: none; }
+    .main { margin-left: 60px; }
+    .chart-row.two, .chart-row.three, .chart-row.split { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="sidebar-header">
+    <h2>MERENSKY TIMBER</h2>
+    <div class="subtitle">Control Tower</div>
+  </div>
+  <nav>
+    <a href="#" class="active" onclick="showPage('executive', this)"><span class="icon">&#9632;</span> <span>Executive Summary</span></a>
+    <a href="#" onclick="showPage('fleet', this)"><span class="icon">&#9654;</span> <span>Fleet Performance</span></a>
+    <a href="#" onclick="showPage('harvest', this)"><span class="icon">&#9650;</span> <span>Harvest & Forestry</span></a>
+    <a href="#" onclick="showPage('processing', this)"><span class="icon">&#9670;</span> <span>Processing / Sawmill</span></a>
+    <a href="#" onclick="showPage('delivery', this)"><span class="icon">&#9660;</span> <span>Delivery & Distribution</span></a>
+    <a href="#" onclick="showPage('savings', this)" style="border-top:1px solid rgba(255,255,255,0.08);margin-top:8px;padding-top:14px;"><span class="icon">&#9733;</span> <span>Savings Tracker</span></a>
+  </nav>
+  <div class="sidebar-footer">Inhance Supply Chain Solutions<br>&copy; 2026 | MOCKUP</div>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+  <div class="topbar">
+    <h1 id="page-title">Executive Summary</h1>
+    <div class="filters">
+      <select><option>All Regions</option><option>Eastern Cape</option><option>KZN</option></select>
+      <select><option>All Species</option><option>Pine</option><option>Eucalyptus</option></select>
+      <input type="date" value="2026-04-15">
+      <span class="badge">LIVE</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="mockup-banner">
+      &#9888; This is a visual mockup showing proposed layout and KPIs. Data shown is sample/placeholder data for illustration purposes only.
+    </div>
+
+    <!-- ==================== EXECUTIVE SUMMARY ==================== -->
+    <div id="executive" class="page active">
+
+      <!-- Alerts -->
+      <div class="alert-strip">
+        <div class="alert-item critical">&#9888; 3 vehicles idle >4hrs today</div>
+        <div class="alert-item warning">&#9888; Sawmill yield below 50% target (47.2%)</div>
+        <div class="alert-item info">&#8505; Harvest on track — 98.3% of monthly plan</div>
+      </div>
+
+      <!-- Top KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card green">
+          <div class="label">Total Volume Moved</div>
+          <div class="value">12,480 <span class="unit">m&sup3;</span></div>
+          <div class="trend up">&#9650; 8.2% vs last month</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="label">On-Time Delivery</div>
+          <div class="value">93.1 <span class="unit">%</span></div>
+          <div class="trend up">&#9650; 2.4% vs last month</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="label">Fleet Utilisation</div>
+          <div class="value">68.5 <span class="unit">%</span></div>
+          <div class="trend flat">&#9644; Target: 70%</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="label">Daily Production</div>
+          <div class="value">385 <span class="unit">m&sup3;</span></div>
+          <div class="trend up">&#9650; 5.1% vs last month</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="label">Harvest Volume (MTD)</div>
+          <div class="value">4,820 <span class="unit">m&sup3;</span></div>
+          <div class="trend up">&#9650; 98.3% of plan</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="label">Sawmill Yield</div>
+          <div class="value">47.2 <span class="unit">%</span></div>
+          <div class="trend down">&#9660; Below 50% target</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="chart-row two">
+        <div class="chart-box">
+          <h3>Volume Moved — Last 12 Months (m&sup3;)</h3>
+          <div class="bar-chart">
+            <div class="bar-group"><div class="bar primary" style="height:65%"></div><div class="bar-label">May</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:70%"></div><div class="bar-label">Jun</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:60%"></div><div class="bar-label">Jul</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:68%"></div><div class="bar-label">Aug</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:72%"></div><div class="bar-label">Sep</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:75%"></div><div class="bar-label">Oct</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:78%"></div><div class="bar-label">Nov</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:71%"></div><div class="bar-label">Dec</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:80%"></div><div class="bar-label">Jan</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:85%"></div><div class="bar-label">Feb</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:88%"></div><div class="bar-label">Mar</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:92%"></div><div class="bar-label">Apr</div></div>
+          </div>
+        </div>
+        <div class="chart-box">
+          <h3>Operational Health</h3>
+          <div class="gauge-row">
+            <div class="gauge-item">
+              <div class="gauge-circle" style="background: conic-gradient(var(--green) 0% 93%, var(--light-grey) 93% 100%);">93%</div>
+              <div class="gauge-label">On-Time Delivery</div>
+            </div>
+            <div class="gauge-item">
+              <div class="gauge-circle" style="background: conic-gradient(var(--amber) 0% 69%, var(--light-grey) 69% 100%);">69%</div>
+              <div class="gauge-label">Fleet Utilisation</div>
+            </div>
+            <div class="gauge-item">
+              <div class="gauge-circle" style="background: conic-gradient(var(--red) 0% 47%, var(--light-grey) 47% 100%);">47%</div>
+              <div class="gauge-label">Sawmill Yield</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Table -->
+      <div class="chart-box">
+        <h3>Operations Summary — Today</h3>
+        <table class="data-table">
+          <thead>
+            <tr><th>Area</th><th>Key Metric</th><th>Value</th><th>Target</th><th>Status</th><th>Trend</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Fleet</td><td>Vehicles In Use</td><td>42 / 48</td><td>90%+</td><td><span class="status good">On Track</span></td><td>&#9650; +2 vs yesterday</td></tr>
+            <tr><td>Fleet</td><td>Avg Distance / Vehicle</td><td>186 km</td><td>—</td><td><span class="status good">Normal</span></td><td>&#9650; +4%</td></tr>
+            <tr><td>Harvest</td><td>Daily Volume</td><td>328 m&sup3;</td><td>320 m&sup3;</td><td><span class="status good">On Track</span></td><td>&#9650; 102.5% of plan</td></tr>
+            <tr><td>Processing</td><td>Production Volume</td><td>385 m&sup3;</td><td>400 m&sup3;</td><td><span class="status warning">Below Target</span></td><td>&#9660; -3.8%</td></tr>
+            <tr><td>Processing</td><td>Downtime</td><td>1.8 hrs</td><td>&lt;2 hrs</td><td><span class="status good">Acceptable</span></td><td>&#9650; Improved</td></tr>
+            <tr><td>Delivery</td><td>Orders Fulfilled Today</td><td>24</td><td>—</td><td><span class="status good">Normal</span></td><td>—</td></tr>
+            <tr><td>Delivery</td><td>Customer SLA %</td><td>95.8%</td><td>&gt;95%</td><td><span class="status good">On Track</span></td><td>&#9650; +1.2%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==================== FLEET PERFORMANCE ==================== -->
+    <div id="fleet" class="page">
+
+      <div class="kpi-grid">
+        <div class="kpi-card green">
+          <div class="label">Vehicles In Use</div>
+          <div class="value">42 <span class="unit">/ 48</span></div>
+          <div class="trend up">&#9650; 87.5% utilised</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="label">Vehicles In Use (&gt;5km)</div>
+          <div class="value">39</div>
+          <div class="trend up">&#9650; 81.3%</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="label">Fleet Utilisation</div>
+          <div class="value">68.5 <span class="unit">%</span></div>
+          <div class="trend flat">&#9644; Target: 70%</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="label">Avg Distance / Vehicle</div>
+          <div class="value">186 <span class="unit">km</span></div>
+          <div class="trend up">&#9650; +4.2% vs avg</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="label">Excess Idle Time</div>
+          <div class="value">1.2 <span class="unit">hrs avg</span></div>
+          <div class="trend down">&#9660; Above 1hr target</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="label">Turnaround Time</div>
+          <div class="value">42 <span class="unit">min avg</span></div>
+          <div class="trend up">&#9650; -8 min vs last week</div>
+        </div>
+      </div>
+
+      <div class="chart-row split">
+        <div class="chart-box">
+          <h3>Vehicle Locations — Eastern Cape Operations</h3>
+          <div class="map-placeholder">
+            <div class="map-dot" style="top:35%;left:25%"></div>
+            <div class="map-dot" style="top:50%;left:40%"></div>
+            <div class="map-dot" style="top:30%;left:55%"></div>
+            <div class="map-dot" style="top:60%;left:35%"></div>
+            <div class="map-dot" style="top:45%;left:65%"></div>
+            <div class="map-dot" style="top:70%;left:50%;background:var(--amber)"></div>
+            <div class="map-dot" style="top:25%;left:70%"></div>
+            <div class="map-dot" style="top:55%;left:75%;background:var(--red)"></div>
+            [Map — GPS positions would display here]
+          </div>
+        </div>
+        <div class="chart-box">
+          <h3>Fleet Status</h3>
+          <div class="donut-container">
+            <div class="donut" style="background: conic-gradient(var(--green) 0% 81%, var(--amber) 81% 88%, var(--red) 88% 94%, var(--light-grey) 94% 100%);">
+              <div class="center-text">48</div>
+            </div>
+            <div class="donut-legend">
+              <div><span class="legend-dot" style="background:var(--green)"></span> Active (39)</div>
+              <div><span class="legend-dot" style="background:var(--amber)"></span> Idle (3)</div>
+              <div><span class="legend-dot" style="background:var(--red)"></span> Stopped (3)</div>
+              <div><span class="legend-dot" style="background:var(--light-grey)"></span> Off (3)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-row two">
+        <div class="chart-box">
+          <h3>Driving vs Idle Time — Last 7 Days (hrs)</h3>
+          <div class="bar-chart">
+            <div class="bar-group"><div class="bar primary" style="height:75%"></div><div class="bar amber-bar" style="height:20%"></div><div class="bar-label">Mon</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:80%"></div><div class="bar amber-bar" style="height:15%"></div><div class="bar-label">Tue</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:72%"></div><div class="bar amber-bar" style="height:25%"></div><div class="bar-label">Wed</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:78%"></div><div class="bar amber-bar" style="height:18%"></div><div class="bar-label">Thu</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:82%"></div><div class="bar amber-bar" style="height:12%"></div><div class="bar-label">Fri</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:45%"></div><div class="bar amber-bar" style="height:10%"></div><div class="bar-label">Sat</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:20%"></div><div class="bar amber-bar" style="height:5%"></div><div class="bar-label">Sun</div></div>
+          </div>
+        </div>
+        <div class="chart-box">
+          <h3>Distance per Vehicle — Top 10</h3>
+          <div class="bar-chart" style="flex-direction:column;height:auto;gap:6px;">
+            <div style="display:flex;align-items:center;gap:8px;"><span style="width:70px;font-size:11px;color:var(--grey);">NKP 342 EC</span><div style="flex:1;background:var(--light-grey);border-radius:3px;height:18px;"><div style="width:95%;height:100%;background:var(--dark-blue);border-radius:3px;font-size:10px;color:white;padding:0 6px;line-height:18px;">312 km</div></div></div>
+            <div style="display:flex;align-items:center;gap:8px;"><span style="width:70px;font-size:11px;color:var(--grey);">BLK 891 EC</span><div style="flex:1;background:var(--light-grey);border-radius:3px;height:18px;"><div style="width:88%;height:100%;background:var(--dark-blue);border-radius:3px;font-size:10px;color:white;padding:0 6px;line-height:18px;">289 km</div></div></div>
+            <div style="display:flex;align-items:center;gap:8px;"><span style="width:70px;font-size:11px;color:var(--grey);">CYT 456 EC</span><div style="flex:1;background:var(--light-grey);border-radius:3px;height:18px;"><div style="width:82%;height:100%;background:var(--dark-blue);border-radius:3px;font-size:10px;color:white;padding:0 6px;line-height:18px;">268 km</div></div></div>
+            <div style="display:flex;align-items:center;gap:8px;"><span style="width:70px;font-size:11px;color:var(--grey);">DPF 123 EC</span><div style="flex:1;background:var(--light-grey);border-radius:3px;height:18px;"><div style="width:75%;height:100%;background:var(--dark-blue);border-radius:3px;font-size:10px;color:white;padding:0 6px;line-height:18px;">245 km</div></div></div>
+            <div style="display:flex;align-items:center;gap:8px;"><span style="width:70px;font-size:11px;color:var(--grey);">FGH 789 EC</span><div style="flex:1;background:var(--light-grey);border-radius:3px;height:18px;"><div style="width:68%;height:100%;background:var(--mid-blue);border-radius:3px;font-size:10px;color:white;padding:0 6px;line-height:18px;">221 km</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <h3>Vehicle Detail Table</h3>
+        <table class="data-table">
+          <thead>
+            <tr><th>Vehicle Reg</th><th>Type</th><th>Driver</th><th>Distance (km)</th><th>Driving (hrs)</th><th>Idle (hrs)</th><th>Trips</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>NKP 342 EC</td><td>Timber Truck</td><td>J. Mokoena</td><td>312</td><td>8.4</td><td>0.6</td><td>4</td><td><span class="status good">Active</span></td></tr>
+            <tr><td>BLK 891 EC</td><td>Timber Truck</td><td>S. Naidoo</td><td>289</td><td>7.8</td><td>0.9</td><td>3</td><td><span class="status good">Active</span></td></tr>
+            <tr><td>CYT 456 EC</td><td>Flatbed</td><td>T. Mthembu</td><td>268</td><td>7.2</td><td>1.1</td><td>4</td><td><span class="status good">Active</span></td></tr>
+            <tr><td>XYZ 999 EC</td><td>Timber Truck</td><td>L. van Wyk</td><td>12</td><td>0.5</td><td>4.2</td><td>0</td><td><span class="status critical">Idle &gt;4hrs</span></td></tr>
+            <tr><td>ABC 111 EC</td><td>LDV</td><td>P. Dlamini</td><td>0</td><td>0</td><td>0</td><td>0</td><td><span class="status warning">Not Moving</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==================== HARVEST & FORESTRY ==================== -->
+    <div id="harvest" class="page">
+
+      <div class="kpi-grid">
+        <div class="kpi-card green">
+          <div class="label">Harvest Volume (MTD)</div>
+          <div class="value">4,820 <span class="unit">m&sup3;</span></div>
+          <div class="trend up">&#9650; 98.3% of plan</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="label">Plan Variance</div>
+          <div class="value">-1.7 <span class="unit">%</span></div>
+          <div class="trend up">&#9650; Within 10% target</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">Compartments Active</div>
+          <div class="value">12</div>
+          <div class="trend flat">&#9644; 4 Pine, 8 Eucalyptus</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">Standing Stock</div>
+          <div class="value">142,000 <span class="unit">m&sup3;</span></div>
+          <div class="trend flat">&#9644; Est. across all compartments</div>
+        </div>
+      </div>
+
+      <div class="chart-row two">
+        <div class="chart-box">
+          <h3>Harvest Volume — Plan vs Actual (m&sup3; per week)</h3>
+          <div class="bar-chart">
+            <div class="bar-group"><div class="bar secondary" style="height:70%"></div><div class="bar primary" style="height:68%"></div><div class="bar-label">W1</div></div>
+            <div class="bar-group"><div class="bar secondary" style="height:75%"></div><div class="bar primary" style="height:72%"></div><div class="bar-label">W2</div></div>
+            <div class="bar-group"><div class="bar secondary" style="height:72%"></div><div class="bar primary" style="height:78%"></div><div class="bar-label">W3</div></div>
+            <div class="bar-group"><div class="bar secondary" style="height:78%"></div><div class="bar primary" style="height:75%"></div><div class="bar-label">W4</div></div>
+            <div class="bar-group"><div class="bar secondary" style="height:80%"></div><div class="bar primary" style="height:82%"></div><div class="bar-label">W5</div></div>
+            <div class="bar-group"><div class="bar secondary" style="height:82%"></div><div class="bar primary" style="height:80%"></div><div class="bar-label">W6</div></div>
+          </div>
+          <div style="display:flex;gap:16px;margin-top:8px;font-size:10px;color:var(--grey);">
+            <span><span style="display:inline-block;width:12px;height:8px;background:var(--mid-blue);opacity:0.5;border-radius:2px;"></span> Plan</span>
+            <span><span style="display:inline-block;width:12px;height:8px;background:var(--dark-blue);border-radius:2px;"></span> Actual</span>
+          </div>
+        </div>
+        <div class="chart-box">
+          <h3>Volume by Species (MTD)</h3>
+          <div class="donut-container">
+            <div class="donut" style="background: conic-gradient(var(--timber-green) 0% 62%, var(--dark-blue) 62% 100%);">
+              <div class="center-text" style="font-size:16px;">4,820</div>
+            </div>
+            <div class="donut-legend">
+              <div><span class="legend-dot" style="background:var(--timber-green)"></span> Eucalyptus — 2,988 m&sup3; (62%)</div>
+              <div><span class="legend-dot" style="background:var(--dark-blue)"></span> Pine — 1,832 m&sup3; (38%)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <h3>Compartment Status</h3>
+        <table class="data-table">
+          <thead>
+            <tr><th>Compartment</th><th>Species</th><th>Area (ha)</th><th>Planned (m&sup3;)</th><th>Actual (m&sup3;)</th><th>Variance</th><th>Status</th><th>Est. Completion</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>C14-A</td><td>Eucalyptus</td><td>28</td><td>1,200</td><td>1,180</td><td>-1.7%</td><td><span class="status good">On Track</span></td><td>18 Apr</td></tr>
+            <tr><td>C14-B</td><td>Eucalyptus</td><td>32</td><td>1,400</td><td>1,250</td><td>-10.7%</td><td><span class="status warning">Behind</span></td><td>25 Apr</td></tr>
+            <tr><td>C22-A</td><td>Pine</td><td>45</td><td>900</td><td>920</td><td>+2.2%</td><td><span class="status good">Ahead</span></td><td>12 Apr (Done)</td></tr>
+            <tr><td>C22-B</td><td>Pine</td><td>38</td><td>850</td><td>680</td><td>-20%</td><td><span class="status critical">At Risk</span></td><td>30 Apr</td></tr>
+            <tr><td>C30-A</td><td>Eucalyptus</td><td>22</td><td>600</td><td>0</td><td>—</td><td><span class="status warning">Not Started</span></td><td>Scheduled May</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==================== PROCESSING / SAWMILL ==================== -->
+    <div id="processing" class="page">
+
+      <div class="kpi-grid">
+        <div class="kpi-card green">
+          <div class="label">Daily Production Volume</div>
+          <div class="value">385 <span class="unit">m&sup3;</span></div>
+          <div class="trend up">&#9650; +5.1% vs last month avg</div>
+        </div>
+        <div class="kpi-card red">
+          <div class="label">Sawmill Yield</div>
+          <div class="value">47.2 <span class="unit">%</span></div>
+          <div class="trend down">&#9660; Below 50% target</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="label">Downtime</div>
+          <div class="value">1.8 <span class="unit">hrs</span></div>
+          <div class="trend up">&#9650; Under 2hr threshold</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="label">Waste %</div>
+          <div class="value">14.1 <span class="unit">%</span></div>
+          <div class="trend flat">&#9644; Approaching 15% limit</div>
+        </div>
+      </div>
+
+      <div class="chart-row two">
+        <div class="chart-box">
+          <h3>Production Volume — Last 14 Days (m&sup3;)</h3>
+          <div class="bar-chart">
+            <div class="bar-group"><div class="bar primary" style="height:85%"></div><div class="bar-label">1</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:78%"></div><div class="bar-label">2</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:90%"></div><div class="bar-label">3</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:82%"></div><div class="bar-label">4</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:75%"></div><div class="bar-label">5</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:20%"></div><div class="bar-label">6</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:10%"></div><div class="bar-label">7</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:88%"></div><div class="bar-label">8</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:92%"></div><div class="bar-label">9</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:80%"></div><div class="bar-label">10</div></div>
+            <div class="bar-group"><div class="bar amber-bar" style="height:55%"></div><div class="bar-label">11</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:86%"></div><div class="bar-label">12</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:15%"></div><div class="bar-label">13</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:95%"></div><div class="bar-label">14</div></div>
+          </div>
+        </div>
+        <div class="chart-box">
+          <h3>Yield & Waste Breakdown</h3>
+          <div class="donut-container">
+            <div class="donut" style="background: conic-gradient(var(--green) 0% 47%, var(--amber) 47% 61%, var(--red) 61% 75%, var(--light-grey) 75% 100%);">
+              <div class="center-text" style="font-size:14px;">Input<br><span style="font-size:10px;color:var(--grey);">816 m&sup3;</span></div>
+            </div>
+            <div class="donut-legend">
+              <div><span class="legend-dot" style="background:var(--green)"></span> Sawn Output — 385 m&sup3; (47.2%)</div>
+              <div><span class="legend-dot" style="background:var(--amber)"></span> Chips / Offcuts — 115 m&sup3; (14.1%)</div>
+              <div><span class="legend-dot" style="background:var(--red)"></span> Waste — 115 m&sup3; (14.1%)</div>
+              <div><span class="legend-dot" style="background:var(--light-grey)"></span> Sawdust / Bark — 201 m&sup3; (24.6%)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-row two">
+        <div class="chart-box">
+          <h3>Shift Performance — Today</h3>
+          <table class="data-table">
+            <thead>
+              <tr><th>Shift</th><th>Start</th><th>End</th><th>Output (m&sup3;)</th><th>Downtime</th><th>Yield %</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Day Shift</td><td>06:00</td><td>14:00</td><td>210</td><td>0.5 hrs</td><td>48.1%</td><td><span class="status good">Complete</span></td></tr>
+              <tr><td>Night Shift</td><td>14:00</td><td>22:00</td><td>175</td><td>1.3 hrs</td><td>46.0%</td><td><span class="status warning">In Progress</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="chart-box">
+          <h3>Downtime Log — Today</h3>
+          <table class="data-table">
+            <thead>
+              <tr><th>Time</th><th>Duration</th><th>Reason</th><th>Line</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>09:15</td><td>30 min</td><td>Blade change</td><td>Line 1</td></tr>
+              <tr><td>16:42</td><td>48 min</td><td>Conveyor jam</td><td>Line 2</td></tr>
+              <tr><td>18:10</td><td>30 min</td><td>Scheduled maintenance</td><td>Line 1</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== DELIVERY & DISTRIBUTION ==================== -->
+    <div id="delivery" class="page">
+
+      <div class="kpi-grid">
+        <div class="kpi-card green">
+          <div class="label">Orders Fulfilled (MTD)</div>
+          <div class="value">342</div>
+          <div class="trend up">&#9650; +12% vs last month</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="label">On-Time Delivery %</div>
+          <div class="value">93.1 <span class="unit">%</span></div>
+          <div class="trend up">&#9650; Above 90% target</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="label">Customer SLA %</div>
+          <div class="value">95.8 <span class="unit">%</span></div>
+          <div class="trend up">&#9650; Above 95% target</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">Avg Delivery Lead Time</div>
+          <div class="value">3.2 <span class="unit">days</span></div>
+          <div class="trend up">&#9650; -0.4 days vs last month</div>
+        </div>
+      </div>
+
+      <div class="chart-row two">
+        <div class="chart-box">
+          <h3>On-Time Delivery % — Last 12 Weeks</h3>
+          <div class="bar-chart">
+            <div class="bar-group"><div class="bar green-bar" style="height:88%"></div><div class="bar-label">W1</div></div>
+            <div class="bar-group"><div class="bar green-bar" style="height:91%"></div><div class="bar-label">W2</div></div>
+            <div class="bar-group"><div class="bar green-bar" style="height:85%"></div><div class="bar-label">W3</div></div>
+            <div class="bar-group"><div class="bar green-bar" style="height:92%"></div><div class="bar-label">W4</div></div>
+            <div class="bar-group"><div class="bar amber-bar" style="height:78%"></div><div class="bar-label">W5</div></div>
+            <div class="bar-group"><div class="bar green-bar" style="height:90%"></div><div class="bar-label">W6</div></div>
+            <div class="bar-group"><div class="bar green-bar" style="height:93%"></div><div class="bar-label">W7</div></div>
+            <div class="bar-group"><div class="bar green-bar" style="height:89%"></div><div class="bar-label">W8</div></div>
+            <div class="bar-group"><div class="bar green-bar" style="height:94%"></div><div class="bar-label">W9</div></div>
+            <div class="bar-group"><div class="bar green-bar" style="height:91%"></div><div class="bar-label">W10</div></div>
+            <div class="bar-group"><div class="bar green-bar" style="height:95%"></div><div class="bar-label">W11</div></div>
+            <div class="bar-group"><div class="bar green-bar" style="height:93%"></div><div class="bar-label">W12</div></div>
+          </div>
+          <div style="margin-top:8px;font-size:10px;color:var(--grey);">
+            <span style="border-bottom:2px dashed var(--red);padding-bottom:1px;">90% Target</span>
+          </div>
+        </div>
+        <div class="chart-box">
+          <h3>Deliveries by Region (MTD)</h3>
+          <div class="donut-container">
+            <div class="donut" style="background: conic-gradient(var(--dark-blue) 0% 45%, var(--mid-blue) 45% 72%, var(--timber-green) 72% 88%, var(--grey) 88% 100%);">
+              <div class="center-text" style="font-size:16px;">342</div>
+            </div>
+            <div class="donut-legend">
+              <div><span class="legend-dot" style="background:var(--dark-blue)"></span> Eastern Cape — 154 (45%)</div>
+              <div><span class="legend-dot" style="background:var(--mid-blue)"></span> KZN — 92 (27%)</div>
+              <div><span class="legend-dot" style="background:var(--timber-green)"></span> Gauteng — 55 (16%)</div>
+              <div><span class="legend-dot" style="background:var(--grey)"></span> Other — 41 (12%)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <h3>Delivery Detail — Recent Orders</h3>
+        <table class="data-table">
+          <thead>
+            <tr><th>Order #</th><th>Customer</th><th>Product</th><th>Volume (m&sup3;)</th><th>Order Date</th><th>Delivery Date</th><th>Lead Time</th><th>SLA Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>MKT-2026-1842</td><td>BuildRight Holdings</td><td>Pine Sawn Lumber</td><td>45</td><td>10 Apr</td><td>13 Apr</td><td>3 days</td><td><span class="status good">On Time</span></td></tr>
+            <tr><td>MKT-2026-1843</td><td>SA Timber Traders</td><td>Eucalyptus Poles</td><td>120</td><td>08 Apr</td><td>12 Apr</td><td>4 days</td><td><span class="status good">On Time</span></td></tr>
+            <tr><td>MKT-2026-1844</td><td>Coastal Lumber Co</td><td>Plywood Sheets</td><td>28</td><td>11 Apr</td><td>15 Apr</td><td>4 days</td><td><span class="status good">On Time</span></td></tr>
+            <tr><td>MKT-2026-1845</td><td>GreenBuild Projects</td><td>Pine Structural</td><td>62</td><td>07 Apr</td><td>14 Apr</td><td>7 days</td><td><span class="status critical">Late</span></td></tr>
+            <tr><td>MKT-2026-1846</td><td>Mpumalanga Fencing</td><td>Eucalyptus Poles</td><td>85</td><td>12 Apr</td><td>—</td><td>—</td><td><span class="status warning">In Transit</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="chart-row two">
+        <div class="chart-box">
+          <h3>Lead Time Distribution</h3>
+          <div class="bar-chart">
+            <div class="bar-group"><div class="bar green-bar" style="height:30%"></div><div class="bar-label">1 day</div></div>
+            <div class="bar-group"><div class="bar green-bar" style="height:55%"></div><div class="bar-label">2 days</div></div>
+            <div class="bar-group"><div class="bar green-bar" style="height:90%"></div><div class="bar-label">3 days</div></div>
+            <div class="bar-group"><div class="bar green-bar" style="height:65%"></div><div class="bar-label">4 days</div></div>
+            <div class="bar-group"><div class="bar amber-bar" style="height:25%"></div><div class="bar-label">5 days</div></div>
+            <div class="bar-group"><div class="bar amber-bar" style="height:12%"></div><div class="bar-label">6 days</div></div>
+            <div class="bar-group"><div class="bar primary" style="height:8%;background:var(--red)"></div><div class="bar-label">7+ days</div></div>
+          </div>
+        </div>
+        <div class="chart-box">
+          <h3>Top Customers by Volume (MTD)</h3>
+          <div class="bar-chart" style="flex-direction:column;height:auto;gap:6px;">
+            <div style="display:flex;align-items:center;gap:8px;"><span style="width:120px;font-size:11px;color:var(--grey);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">SA Timber Traders</span><div style="flex:1;background:var(--light-grey);border-radius:3px;height:18px;"><div style="width:90%;height:100%;background:var(--dark-blue);border-radius:3px;font-size:10px;color:white;padding:0 6px;line-height:18px;">680 m&sup3;</div></div></div>
+            <div style="display:flex;align-items:center;gap:8px;"><span style="width:120px;font-size:11px;color:var(--grey);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">BuildRight Holdings</span><div style="flex:1;background:var(--light-grey);border-radius:3px;height:18px;"><div style="width:72%;height:100%;background:var(--dark-blue);border-radius:3px;font-size:10px;color:white;padding:0 6px;line-height:18px;">540 m&sup3;</div></div></div>
+            <div style="display:flex;align-items:center;gap:8px;"><span style="width:120px;font-size:11px;color:var(--grey);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Coastal Lumber Co</span><div style="flex:1;background:var(--light-grey);border-radius:3px;height:18px;"><div style="width:55%;height:100%;background:var(--mid-blue);border-radius:3px;font-size:10px;color:white;padding:0 6px;line-height:18px;">412 m&sup3;</div></div></div>
+            <div style="display:flex;align-items:center;gap:8px;"><span style="width:120px;font-size:11px;color:var(--grey);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">GreenBuild Projects</span><div style="flex:1;background:var(--light-grey);border-radius:3px;height:18px;"><div style="width:42%;height:100%;background:var(--mid-blue);border-radius:3px;font-size:10px;color:white;padding:0 6px;line-height:18px;">315 m&sup3;</div></div></div>
+            <div style="display:flex;align-items:center;gap:8px;"><span style="width:120px;font-size:11px;color:var(--grey);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Mpumalanga Fencing</span><div style="flex:1;background:var(--light-grey);border-radius:3px;height:18px;"><div style="width:35%;height:100%;background:var(--mid-blue);border-radius:3px;font-size:10px;color:white;padding:0 6px;line-height:18px;">263 m&sup3;</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SAVINGS TRACKER ==================== -->
+    <div id="savings" class="page">
+
+      <!-- Savings headline -->
+      <div style="background:linear-gradient(135deg, var(--navy) 0%, var(--dark-blue) 100%); border-radius:10px; padding:28px 32px; margin-bottom:24px; color:white; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;">
+        <div>
+          <div style="font-size:12px; opacity:0.7; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">Total Annualised Savings Target</div>
+          <div style="font-size:42px; font-weight:700;">R51.1M</div>
+          <div style="font-size:13px; opacity:0.8; margin-top:4px;">Based on strategic opportunity assessment | 7 savings initiatives</div>
+        </div>
+        <div style="display:flex; gap:24px; flex-wrap:wrap;">
+          <div style="text-align:center;">
+            <div style="font-size:24px; font-weight:700;">R38.2M</div>
+            <div style="font-size:11px; opacity:0.7;">Achieved YTD</div>
+            <div style="background:rgba(255,255,255,0.2); border-radius:4px; height:6px; width:100px; margin-top:6px;"><div style="background:#27AE60; height:100%; border-radius:4px; width:74.8%;"></div></div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-size:24px; font-weight:700;">74.8%</div>
+            <div style="font-size:11px; opacity:0.7;">of Target</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-size:24px; font-weight:700;">R12.9M</div>
+            <div style="font-size:11px; opacity:0.7;">Remaining</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Savings KPI cards -->
+      <div class="kpi-grid" style="grid-template-columns: repeat(4, 1fr);">
+        <div class="kpi-card green">
+          <div class="label">Cost Reductions</div>
+          <div class="value">R19.8M <span class="unit">/ R25M</span></div>
+          <div class="trend up">&#9650; 79.2% achieved</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="label">Working Capital Released</div>
+          <div class="value">R21.1M <span class="unit">/ R25.3M</span></div>
+          <div class="trend up">&#9650; 83.4% achieved</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="label">P&L Savings</div>
+          <div class="value">R4.8M <span class="unit">/ R7.9M</span></div>
+          <div class="trend flat">&#9644; 60.8% achieved</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="label">Cash Recovery</div>
+          <div class="value">R3.9M <span class="unit">/ R7.5M</span></div>
+          <div class="trend flat">&#9644; 52.0% achieved</div>
+        </div>
+      </div>
+
+      <!-- Initiative detail table -->
+      <div class="chart-box" style="margin-bottom:24px;">
+        <h3>Savings by Initiative — Target vs Achieved</h3>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Opportunity Area</th>
+              <th>Nature</th>
+              <th style="text-align:right;">Target (Annual)</th>
+              <th style="text-align:right;">Achieved YTD</th>
+              <th style="text-align:right;">% of Target</th>
+              <th style="width:180px;">Progress</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Transport Cost Reductions</strong></td>
+              <td>Cost reduction</td>
+              <td style="text-align:right;">R25.0M</td>
+              <td style="text-align:right;">R19.8M</td>
+              <td style="text-align:right;">79.2%</td>
+              <td><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:79.2%;background:var(--green);"></div></div></td>
+              <td><span class="status good">On Track</span></td>
+            </tr>
+            <tr>
+              <td><strong>Working Capital Release</strong><br><span style="font-size:10px;color:var(--grey);">50% of ageing stock</span></td>
+              <td>Balance sheet improvement</td>
+              <td style="text-align:right;">R25.3M</td>
+              <td style="text-align:right;">R21.1M</td>
+              <td style="text-align:right;">83.4%</td>
+              <td><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:83.4%;background:var(--green);"></div></div></td>
+              <td><span class="status good">On Track</span></td>
+            </tr>
+            <tr>
+              <td><strong>Interest in Working Capital</strong><br><span style="font-size:10px;color:var(--grey);">12% of ageing stock</span></td>
+              <td>P&L saving</td>
+              <td style="text-align:right;">R3.4M</td>
+              <td style="text-align:right;">R2.5M</td>
+              <td style="text-align:right;">73.5%</td>
+              <td><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:73.5%;background:var(--green);"></div></div></td>
+              <td><span class="status good">On Track</span></td>
+            </tr>
+            <tr>
+              <td><strong>Inventory Carrying Cost Reduction</strong><br><span style="font-size:10px;color:var(--grey);">1.5% of storage costs</span></td>
+              <td>P&L saving</td>
+              <td style="text-align:right;">R4.5M</td>
+              <td style="text-align:right;">R2.3M</td>
+              <td style="text-align:right;">51.1%</td>
+              <td><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:51.1%;background:var(--amber);"></div></div></td>
+              <td><span class="status warning">Behind</span></td>
+            </tr>
+            <tr>
+              <td><strong>Aged Stock Recovery</strong><br><span style="font-size:10px;color:var(--grey);">30% discount on R25M</span></td>
+              <td>Cash recovery</td>
+              <td style="text-align:right;">R7.5M</td>
+              <td style="text-align:right;">R3.9M</td>
+              <td style="text-align:right;">52.0%</td>
+              <td><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:52%;background:var(--amber);"></div></div></td>
+              <td><span class="status warning">Behind</span></td>
+            </tr>
+            <tr>
+              <td><strong>Safety Stock Trade Off</strong><br><span style="font-size:10px;color:var(--grey);">Right inventory mix — increasing 30 days SOH</span></td>
+              <td>Balance sheet injection</td>
+              <td style="text-align:right;">+R14.6M</td>
+              <td style="text-align:right;">+R10.2M</td>
+              <td style="text-align:right;">69.9%</td>
+              <td><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:69.9%;background:var(--amber);"></div></div></td>
+              <td><span class="status warning">In Progress</span></td>
+            </tr>
+            <tr>
+              <td><strong>Improved OTIF (demand-driven planning)</strong></td>
+              <td>Service level improvement</td>
+              <td style="text-align:right;">15% improvement</td>
+              <td style="text-align:right;">11.2% improvement</td>
+              <td style="text-align:right;">74.7%</td>
+              <td><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:74.7%;background:var(--green);"></div></div></td>
+              <td><span class="status good">On Track</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="margin-top:10px;font-size:10px;color:var(--grey);font-style:italic;">* Costs are estimated and based on a sample data set. Full datasets and further understanding is required to finalise.</div>
+      </div>
+
+      <!-- Charts -->
+      <div class="chart-row two">
+        <div class="chart-box">
+          <h3>Savings Achieved vs Target — Monthly Trend (R millions)</h3>
+          <div class="bar-chart" style="height:180px;">
+            <div class="bar-group">
+              <div class="bar secondary" style="height:40%"></div>
+              <div class="bar green-bar" style="height:28%"></div>
+              <div class="bar-label">Oct</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar secondary" style="height:48%"></div>
+              <div class="bar green-bar" style="height:38%"></div>
+              <div class="bar-label">Nov</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar secondary" style="height:55%"></div>
+              <div class="bar green-bar" style="height:48%"></div>
+              <div class="bar-label">Dec</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar secondary" style="height:62%"></div>
+              <div class="bar green-bar" style="height:55%"></div>
+              <div class="bar-label">Jan</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar secondary" style="height:70%"></div>
+              <div class="bar green-bar" style="height:62%"></div>
+              <div class="bar-label">Feb</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar secondary" style="height:78%"></div>
+              <div class="bar green-bar" style="height:72%"></div>
+              <div class="bar-label">Mar</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar secondary" style="height:85%"></div>
+              <div class="bar green-bar" style="height:80%"></div>
+              <div class="bar-label">Apr</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:16px;margin-top:8px;font-size:10px;color:var(--grey);">
+            <span><span style="display:inline-block;width:12px;height:8px;background:var(--mid-blue);opacity:0.5;border-radius:2px;"></span> Target (cumulative)</span>
+            <span><span style="display:inline-block;width:12px;height:8px;background:var(--green);border-radius:2px;"></span> Achieved (cumulative)</span>
+          </div>
+        </div>
+        <div class="chart-box">
+          <h3>Savings by Nature</h3>
+          <div class="donut-container">
+            <div class="donut" style="background: conic-gradient(var(--dark-blue) 0% 39%, var(--green) 39% 65%, var(--amber) 65% 82%, var(--mid-blue) 82% 100%);">
+              <div class="center-text" style="font-size:14px;">R51.1M</div>
+            </div>
+            <div class="donut-legend">
+              <div><span class="legend-dot" style="background:var(--dark-blue)"></span> Balance sheet — R39.9M (49%)</div>
+              <div><span class="legend-dot" style="background:var(--green)"></span> Cost reduction — R25.0M (31%)</div>
+              <div><span class="legend-dot" style="background:var(--amber)"></span> P&L saving — R7.9M (10%)</div>
+              <div><span class="legend-dot" style="background:var(--mid-blue)"></span> Cash recovery — R7.5M (9%)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Savings actions / next steps -->
+      <div class="chart-row two">
+        <div class="chart-box">
+          <h3>Key Actions to Close Gap (R12.9M remaining)</h3>
+          <table class="data-table">
+            <thead>
+              <tr><th>Action</th><th>Initiative</th><th>Potential Value</th><th>Owner</th><th>Due</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Accelerate aged stock liquidation campaign</td><td>Aged Stock Recovery</td><td>R3.6M</td><td>[Name]</td><td>30 May</td></tr>
+              <tr><td>Renegotiate transport routes (3 high-cost corridors)</td><td>Transport Cost</td><td>R5.2M</td><td>[Name]</td><td>15 Jun</td></tr>
+              <tr><td>Optimise warehouse layout to reduce carrying costs</td><td>Inventory Carrying</td><td>R2.2M</td><td>[Name]</td><td>30 Jun</td></tr>
+              <tr><td>Increase safety stock accuracy for top 20 SKUs</td><td>Safety Stock Trade Off</td><td>R4.4M</td><td>[Name]</td><td>31 May</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="chart-box">
+          <h3>Savings Maturity</h3>
+          <div style="padding:16px 0;">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+              <div style="width:120px;font-size:11px;color:var(--grey);">Validated & Locked</div>
+              <div style="flex:1;background:var(--light-grey);border-radius:4px;height:22px;">
+                <div style="width:45%;height:100%;background:var(--green);border-radius:4px;font-size:10px;color:white;line-height:22px;padding:0 8px;">R23.0M</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+              <div style="width:120px;font-size:11px;color:var(--grey);">In Progress</div>
+              <div style="flex:1;background:var(--light-grey);border-radius:4px;height:22px;">
+                <div style="width:30%;height:100%;background:var(--amber);border-radius:4px;font-size:10px;color:white;line-height:22px;padding:0 8px;">R15.2M</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+              <div style="width:120px;font-size:11px;color:var(--grey);">Identified / Pipeline</div>
+              <div style="flex:1;background:var(--light-grey);border-radius:4px;height:22px;">
+                <div style="width:25%;height:100%;background:var(--mid-blue);border-radius:4px;font-size:10px;color:white;line-height:22px;padding:0 8px;">R12.9M</div>
+              </div>
+            </div>
+          </div>
+          <div style="font-size:10px;color:var(--grey);font-style:italic;border-top:1px solid var(--light-grey);padding-top:8px;">
+            Validated = savings confirmed in financials | In Progress = initiative running, partial results | Pipeline = identified but not yet actioned
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+function showPage(pageId, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar nav a').forEach(a => a.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+  el.classList.add('active');
+  const titles = {
+    executive: 'Executive Summary',
+    fleet: 'Fleet Performance',
+    harvest: 'Harvest & Forestry',
+    processing: 'Processing / Sawmill',
+    delivery: 'Delivery & Distribution',
+    savings: 'Savings Tracker'
+  };
+  document.getElementById('page-title').textContent = titles[pageId];
+}
+</script>
+</body>
+</html>
